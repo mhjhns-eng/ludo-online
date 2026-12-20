@@ -10,6 +10,7 @@ Läuft komplett im Browser auf **GitHub Pages**, ohne Server und ohne Anmeldung.
 | Spiel | Spieler | Einstellbar |
 |---|---|---|
 | 🎲 **Ludo** | 2–4 | Rauszwang bei 6, Startfeld räumen, 3 Versuche, nochmal bei 6, Schlagzwang, Start mit Figur draußen |
+| 🏙️ **Stadtbaron** (Grundstücke kaufen, Miete kassieren, bauen, handeln) | 2–6 | Startkapital, Geld über Start, Spielende nach Runden, doppeltes Geld auf Start, Stadtfest-Kasse, gleichmäßig bauen, Miete auf dem Abschleppplatz, Handeln, Auslöse |
 | ♞ **Schach** | 2 | Wer spielt Weiß, Bedenkzeit (3–30 min) + Zeitbonus, Bot-Stärke, Zughilfen |
 | ⛀ **Dame** | 2 | Schlagzwang, Rückwärtsschlagen, lange Damenzüge, Mehrheitsschlag, Bot-Stärke |
 

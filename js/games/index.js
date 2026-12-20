@@ -8,11 +8,12 @@ import blackjack from './blackjack.js';
 import schwimmen from './schwimmen.js';
 import romme from './romme.js';
 import stichrater from './stichrater.js';
+import stadtbaron from './stadtbaron.js';
 
 export const GAMES = {};
-for (const g of [ludo, chess, dame, farbenblitz, maumau, poker, blackjack, schwimmen, romme, stichrater]) GAMES[g.id] = g;
+for (const g of [ludo, stadtbaron, chess, dame, farbenblitz, maumau, poker, blackjack, schwimmen, romme, stichrater]) GAMES[g.id] = g;
 
 export const CATEGORIES = [
-  { name: 'Brettspiele', icon: '♟️', games: ['ludo', 'chess', 'dame'] },
+  { name: 'Brettspiele', icon: '♟️', games: ['ludo', 'stadtbaron', 'chess', 'dame'] },
   { name: 'Kartenspiele', icon: '🃏', games: ['farbenblitz', 'maumau', 'poker', 'blackjack', 'schwimmen', 'romme', 'stichrater'] },
 ];

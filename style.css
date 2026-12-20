@@ -338,6 +338,7 @@ input:focus, select:focus { outline: none; border-color: var(--accent); }
 
 @media (max-width: 860px) {
   .game-layout { flex-direction: column; }
+  .stage { flex: none; width: 100%; }
   .side { width: 100%; }
   .players { grid-template-columns: 1fr 1fr; }
   .log { max-height: 90px; }
@@ -355,3 +356,50 @@ input:focus, select:focus { outline: none; border-color: var(--accent); }
   .cp { font-size: min(10vw, 56px); }
 }
 #ranking.plain { list-style: none; padding: 0; }
+
+/* ---------- Stadtbaron ---------- */
+.sb-wrap { position: relative; width: min(96vw, calc(100vh - 24px), 820px); }
+.sb-board {
+  display: grid; grid-template-columns: 1.35fr repeat(7, 1fr) 1.35fr; grid-template-rows: 1.35fr repeat(7, 1fr) 1.35fr;
+  aspect-ratio: 1; width: 100%; background: #cfe8d2; border: 5px solid #2f4f3a; border-radius: 10px; gap: 2px; padding: 2px;
+  box-shadow: 0 12px 30px rgba(0,0,0,.25);
+}
+.sbc { background: #fffaf0; position: relative; display: flex; flex-direction: column; align-items: center; justify-content: flex-start;
+  text-align: center; overflow: hidden; cursor: pointer; border-radius: 3px; padding: 1px; min-width: 0; }
+.sbc:hover { filter: brightness(.95); }
+.sbc.sel { outline: 3px solid #2d9cff; z-index: 2; }
+.sbc .band { width: 100%; height: 18%; min-height: 6px; flex: none; border-radius: 2px; }
+.sbc .nm { font-size: clamp(7px, 1.15vw, 11px); font-weight: 700; line-height: 1.05; margin-top: 2px; word-break: break-word; hyphens: auto; }
+.sbc .ic { display: block; font-size: clamp(11px, 2vw, 20px); }
+.sbc .pr { font-size: clamp(7px, 1vw, 10px); color: var(--muted); }
+.sbc .hs { font-size: clamp(6px, .9vw, 10px); line-height: 1; letter-spacing: -2px; }
+.sbc .tk { position: absolute; bottom: 2px; left: 0; right: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 1px; }
+.tok { width: clamp(8px, 1.6vw, 16px); height: clamp(8px, 1.6vw, 16px); border-radius: 50%; border: 2px solid #fff; box-shadow: 0 1px 3px rgba(0,0,0,.5); }
+.tok.cur { animation: pulse 1s infinite; }
+.sbc.corner { background: #fff3d6; justify-content: center; }
+.sbc.corner .ic { font-size: clamp(16px, 3vw, 32px); }
+.sbc.mort { background: repeating-linear-gradient(45deg, #eee 0 5px, #ddd 5px 10px); opacity: .75; }
+.sb-center { grid-row: 2 / 9; grid-column: 2 / 9; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 8px; text-align: center; }
+.sb-title { font-size: clamp(18px, 4vw, 40px); font-weight: 900; color: #2f4f3a; transform: rotate(-8deg); letter-spacing: .02em; }
+.sb-dice { font-size: clamp(34px, 7vw, 64px); line-height: 1; display: flex; gap: 6px; min-height: 1em; }
+.sb-dice.rolling { animation: roll .45s ease-out; }
+.sb-card { background: #fff; border-radius: 10px; padding: 6px 10px; font-size: clamp(11px, 1.4vw, 14px); max-width: 90%; box-shadow: 0 2px 6px rgba(0,0,0,.15); }
+.sb-card:empty { display: none; }
+.sb-acts { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+.sb-pot { font-size: .85rem; color: #2f4f3a; font-weight: 600; }
+.sb-offer { background: #fff3c4; border-radius: 12px; padding: 10px 14px; font-size: .9rem; line-height: 1.5; }
+.sb-panel { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(300px, 80%); background: #fff; border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,.35); z-index: 5; overflow: hidden; }
+.sb-panel .ph { background: #556; color: #fff; font-weight: 800; padding: 10px 36px 10px 12px; position: relative; text-shadow: 0 1px 2px rgba(0,0,0,.4); }
+.sb-panel .x { position: absolute; right: 6px; top: 6px; border: 0; background: rgba(255,255,255,.3); color: #fff; border-radius: 6px; cursor: pointer; }
+.sb-panel .pb { padding: 10px 12px; font-size: .9rem; display: flex; flex-direction: column; gap: 6px; }
+.sb-panel table { width: 100%; border-collapse: collapse; }
+.sb-panel td { padding: 1px 0; } .sb-panel td:last-child { text-align: right; font-weight: 700; }
+.sb-panel .pa { display: flex; gap: 6px; flex-wrap: wrap; }
+.sb-trade { position: absolute; inset: 0; background: rgba(0,0,0,.45); display: flex; align-items: center; justify-content: center; z-index: 6; border-radius: 10px; }
+.sb-trade .tr-card { background: var(--card); border-radius: 14px; padding: 16px; width: min(460px, 94%); max-height: 94%; overflow: auto; }
+.sb-trade h3 { margin-top: 0; }
+.tcols { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 10px 0; }
+.tcols label { display: block; font-size: .88rem; margin: 3px 0; }
+.tcols input[type=number] { width: 100%; padding: 6px; }
+.tcols input[type=checkbox] { width: auto; margin: 0 6px 0 0; vertical-align: middle; }
+.tcols label { text-align: left; }
