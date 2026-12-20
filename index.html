@@ -3,46 +3,42 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Ludo Online – Würfeln, rausschmeißen, gewinnen</title>
+<title>Spieleabend Online – Brett- und Kartenspiele mit Freunden</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎲</text></svg>">
 <link rel="stylesheet" href="style.css">
 <script src="js/peerjs.min.js"></script>
 </head>
-<body>
+<body data-screen="menu">
 
 <!-- Startmenü -->
 <section id="menu" class="screen active">
-  <div class="card menu-card">
-    <h1>🎲 Ludo Online</h1>
-    <p class="sub">Das klassische Würfel-Rennen – mit Freunden online, ganz ohne Anmeldung.</p>
-
-    <label class="field">Dein Name
-      <input id="name" maxlength="16" placeholder="z. B. Oma Erna" autocomplete="off">
-    </label>
-
-    <button id="btn-host" class="btn primary">🌐 Online-Spiel erstellen</button>
-
-    <div class="join-row">
-      <input id="join-code" maxlength="6" placeholder="Raum-Code" autocomplete="off">
-      <button id="btn-join" class="btn">Beitreten</button>
+  <div class="menu-wrap">
+    <header class="hero">
+      <h1>🎲 Spieleabend Online</h1>
+      <p class="sub">Brett- und Kartenspiele mit Freunden – online oder an einem Gerät. Ohne Anmeldung, Regeln selbst einstellbar.</p>
+      <div class="hero-row">
+        <label class="field">Dein Name
+          <input id="name" maxlength="16" placeholder="z. B. Oma Erna" autocomplete="off">
+        </label>
+        <div class="field">Einladung bekommen?
+          <div class="join-row">
+            <input id="join-code" maxlength="6" placeholder="Raum-Code" autocomplete="off">
+            <button id="btn-join" class="btn">Beitreten</button>
+          </div>
+        </div>
+      </div>
+      <p id="menu-msg" class="msg"></p>
+    </header>
+    <div id="catalog"></div>
+  </div>
+  <div id="gamedlg" class="overlay hidden">
+    <div class="card">
+      <h2 id="gd-title"></h2>
+      <div id="gd-desc" class="desc"></div>
+      <button id="gd-online" class="btn primary wide">🌐 Online-Raum erstellen</button>
+      <button id="gd-local" class="btn wide">🏠 Lokal spielen (ein Gerät / Bots)</button>
+      <button id="gd-close" class="btn ghost wide">Abbrechen</button>
     </div>
-
-    <div class="divider"><span>oder</span></div>
-    <button id="btn-local" class="btn ghost">🏠 Lokal spielen (ein Gerät / gegen Bots)</button>
-
-    <p id="menu-msg" class="msg"></p>
-
-    <details class="rules">
-      <summary>Spielregeln</summary>
-      <ul>
-        <li>Mit einer <b>6</b> kommt eine Figur aus dem Haus auf das Startfeld – das ist Pflicht, solange möglich.</li>
-        <li>Das eigene Startfeld muss frei gemacht werden, solange noch Figuren im Haus sind.</li>
-        <li>Wer eine <b>6</b> würfelt, darf nach dem Zug noch einmal.</li>
-        <li>Ohne Figur auf der Bahn hast du <b>3 Versuche</b>, eine 6 zu würfeln.</li>
-        <li>Landest du auf einer gegnerischen Figur, fliegt sie zurück ins Haus.</li>
-        <li>Im Ziel darf nicht über eigene Figuren gesprungen werden. Wer zuerst alle 4 im Ziel hat, gewinnt.</li>
-      </ul>
-    </details>
   </div>
 </section>
 
@@ -56,7 +52,13 @@
       <button id="btn-copy" class="btn small">🔗 Einladungslink kopieren</button>
       <div id="share-link" class="link"></div>
     </div>
+    <label class="opt">Spiel <select id="lobby-game"></select></label>
+    <h3>Mitspieler</h3>
     <div id="seats" class="seats"></div>
+    <div id="options-wrap">
+      <h3>Regeln</h3>
+      <div id="options" class="options"></div>
+    </div>
     <p id="lobby-msg" class="msg"></p>
     <div class="row">
       <button id="btn-leave" class="btn ghost">Verlassen</button>
@@ -68,35 +70,41 @@
 <!-- Spiel -->
 <section id="game" class="screen">
   <div class="game-layout">
-    <div class="board-wrap">
-      <svg id="board" viewBox="-0.3 -0.3 11.6 11.6" aria-label="Spielbrett"></svg>
-    </div>
+    <div id="stage" class="stage"></div>
     <aside class="side">
+      <div class="side-head"><b id="game-title"></b></div>
       <div id="status" class="status"></div>
-      <div class="dice-row">
-        <button id="dice" class="dice" aria-label="Würfeln"></button>
-        <div id="tries" class="tries"></div>
-      </div>
       <div id="players" class="players"></div>
       <div id="log" class="log"></div>
-      <button id="btn-quit" class="btn ghost small">Spiel verlassen</button>
+      <div class="side-btns">
+        <button id="btn-tolobby" class="btn ghost small">↩ Lobby</button>
+        <button id="btn-quit" class="btn ghost small">Verlassen</button>
+      </div>
     </aside>
   </div>
   <div id="over" class="overlay hidden">
     <div class="card">
-      <h2>Spiel vorbei!</h2>
+      <h2 id="over-title">Spiel vorbei!</h2>
       <ol id="ranking"></ol>
       <div class="row">
         <button id="btn-again" class="btn primary">Neue Runde</button>
         <button id="btn-menu" class="btn ghost">Zum Menü</button>
       </div>
+      <button id="over-hide" class="btn ghost small wide">Brett ansehen</button>
       <p id="over-msg" class="msg"></p>
+    </div>
+  </div>
+  <div id="curtain" class="overlay hidden">
+    <div class="card center">
+      <h2>🙈 Sichtschutz</h2>
+      <p id="curtain-text"></p>
+      <button id="curtain-btn" class="btn primary wide">Ich bin bereit</button>
     </div>
   </div>
 </section>
 
 <div id="toast" class="toast"></div>
 
-<script type="module" src="js/app.js"></script>
+<script type="module" src="js/core/app.js"></script>
 </body>
 </html>

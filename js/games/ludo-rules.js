@@ -87,11 +87,17 @@ export function legalMoves(s, p, d) {
     }
     all.push(m);
   }
+  const o = s.opts || {};
+  // Schlagzwang (optional)
+  if (o.captureForced) {
+    const caps = all.filter(m => m.capture);
+    if (caps.length) return caps;
+  }
   // Bei einer 6 muss eine Figur aus dem Haus gesetzt werden, wenn möglich
   const exits = all.filter(m => m.from === -1);
-  if (exits.length) return exits;
+  if (exits.length && o.exitForced !== false) return exits;
   // Das Startfeld muss geräumt werden, solange noch Figuren im Haus sind
-  if (pcs.includes(-1)) {
+  if (pcs.includes(-1) && o.clearStart !== false) {
     const si = pcs.indexOf(0);
     if (si >= 0) {
       const sm = all.filter(m => m.piece === si);
@@ -103,6 +109,7 @@ export function legalMoves(s, p, d) {
 
 // "Festgefahren": keine Figur auf der Bahn und im Ziel nichts mehr beweglich -> 3 Würfe
 export function stuck(s, p) {
+  if (s.opts && s.opts.threeTries === false) return false;
   const pcs = s.pieces[p];
   if (pcs.some(r => r >= 0 && r < 40)) return false;
   for (let i = 0; i < 4; i++) {
@@ -119,10 +126,11 @@ function log(s, text) {
   if (s.log.length > 40) s.log.shift();
 }
 
-export function newGame(players) {
+export function newGame(players, opts = {}) {
   const s = {
+    opts,
     players: players.map(pl => ({ ...pl })),
-    pieces: [0, 1, 2, 3].map(() => [-1, -1, -1, -1]),
+    pieces: [0, 1, 2, 3].map(p => [opts.startOut && players[p].active ? 0 : -1, -1, -1, -1]),
     turn: 0,
     phase: 'roll',
     dice: null,
@@ -200,7 +208,7 @@ export function doMove(s, piece) {
     nextTurn(s);
     return true;
   }
-  if (s.dice === 6) {
+  if (s.dice === 6 && s.opts.sixAgain !== false) {
     s.phase = 'roll';
     s.tries = stuck(s, p) ? 3 : 1;
   } else {
