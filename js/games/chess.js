@@ -1,7 +1,19 @@
 // Schach – vollständige Regeln, Uhr, Bot (Alpha-Beta)
 import { rnd, esc } from '../core/cards.js';
 
-const GLYPH = { K: '♔', Q: '♕', R: '♖', B: '♗', N: '♘', P: '♙', k: '♚', q: '♛', r: '♜', b: '♝', n: '♞', p: '♟' };
+// Eigene Figuren als SVG (sehen auf jedem Gerät gleich aus, unabhängig von Schriftarten)
+const SHAPES = {
+  p: '<path d="M22.5 9a4.5 4.5 0 0 0-3.6 7.2A6 6 0 0 0 16 21.5c0 2 .9 3.7 2.3 4.8C15.4 27.4 11 31.5 11 38.5h23c0-7-4.4-11.1-7.3-12.2A6 6 0 0 0 29 21.5a6 6 0 0 0-2.9-5.3A4.5 4.5 0 0 0 22.5 9z"/>',
+  r: '<path d="M9 39h27v-3H9zM12 36v-4h21v4zM11 14V9h4v2h5V9h5v2h5V9h4v5zM34 14l-3 3H14l-3-3zM31 17v12.5H14V17zM31 29.5l1.5 2.5h-20l1.5-2.5z"/>',
+  n: '<path d="M13 38.5h20v-4c0-9-2-17-8-22l-2-4-2 3.5c-4.5 1-8.5 5-10.5 10l-1 3.5 3 2.5 4.5-3.5 2.5.8c-4 4.5-6.5 8.5-6.5 13.2z"/><circle class="d" cx="18.5" cy="17.5" r="1.4"/>',
+  b: '<path d="M14 38.5h17l-1.2-3.5H15.2zM17 35c-.8-3.5.3-6.5 2.3-8.5-3-1.8-4.3-4.6-4.3-7.6 0-4.3 3.7-8.2 7.5-10.4 3.8 2.2 7.5 6.1 7.5 10.4 0 3-1.3 5.8-4.3 7.6 2 2 3.1 5 2.3 8.5z"/><circle cx="22.5" cy="6.5" r="2.3"/><path class="d" d="M21 15.5l4 4.5M19 26.5h7" fill="none"/>',
+  q: '<path d="M10 38.5h25l-2-5.5H12zM12 33l-2.2-16.5 6.2 8.5 3-12.5 3.5 11.5 3.5-11.5 3 12.5 6.2-8.5L33 33z"/><circle cx="9.5" cy="15" r="2.3"/><circle cx="19" cy="11" r="2.3"/><circle cx="26" cy="11" r="2.3"/><circle cx="35.5" cy="15" r="2.3"/>',
+  k: '<path d="M11 38.5h23l-2-5.5H13zM13 33c-3.2-6-3-13.5 3-14.5 3 0 5 3 6.5 5 1.5-2 3.5-5 6.5-5 6 1 6.2 8.5 3 14.5z"/><path d="M22.5 6v9M18.5 9.5h8" fill="none" stroke-width="2.4"/>',
+};
+function pieceSVG(pc) {
+  const w = isW(pc);
+  return `<svg class="cp" viewBox="0 0 45 45" fill="${w ? '#fbfbf7' : '#262626'}" stroke="${w ? '#1d1d1d' : '#000'}" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" style="--d:${w ? '#1d1d1d' : '#d8d8d8'}">${SHAPES[pc.toLowerCase()]}</svg>`;
+}
 const VAL = { p: 100, n: 320, b: 330, r: 500, q: 900, k: 0 };
 const NAMES = { q: 'Dame', r: 'Turm', b: 'Läufer', n: 'Springer' };
 const FILES = 'abcdefgh';
@@ -408,7 +420,7 @@ export default {
       let coord = '';
       if ((flip ? r === 0 : r === 7)) coord += `<span class="cf">${FILES[c]}</span>`;
       if ((flip ? c === 7 : c === 0)) coord += `<span class="cr">${8 - r}</span>`;
-      h += `<div class="${cls.join(' ')}" data-sq="${i}">${pc ? `<span class="cp ${isW(pc) ? 'w' : 'b'}">${GLYPH[pc.toLowerCase()]}</span>` : ''}${coord}</div>`;
+      h += `<div class="${cls.join(' ')}" data-sq="${i}">${pc ? pieceSVG(pc) : ''}${coord}</div>`;
     }
     boardEl.innerHTML = h;
     boardEl.onclick = e => {
@@ -422,7 +434,7 @@ export default {
         if (tg.length > 1) {
           const pr = el.querySelector('.promo');
           const w = g.side === 'w';
-          pr.innerHTML = 'Umwandeln in: ' + ['q', 'r', 'b', 'n'].map(k => `<button class="btn" data-p="${k}" title="${NAMES[k]}"><span class="cp ${w ? 'w' : 'b'}">${GLYPH[k]}</span></button>`).join('');
+          pr.innerHTML = 'Umwandeln in: ' + ['q', 'r', 'b', 'n'].map(k => `<button class="btn" data-p="${k}" title="${NAMES[k]}">${pieceSVG(w ? k.toUpperCase() : k)}</button>`).join('');
           pr.classList.remove('hidden');
           pr.onclick = ev => {
             const b = ev.target.closest('[data-p]'); if (!b) return;
@@ -459,7 +471,7 @@ export default {
       if (!c) continue;
       let ms = g.clock[sd];
       if (g.timed && !g.result && g.turn === sd) ms -= ctx.now() - g.turnStart;
-      c.innerHTML = `<span class="cn">${sd === 'w' ? '♔' : '♚'} ${esc(g.names[sd])}</span>${g.timed ? `<span class="ct ${ms < 20000 ? 'low' : ''}">${fmt(ms)}</span>` : ''}`;
+      c.innerHTML = `<span class="cn">${pieceSVG(sd === 'w' ? 'K' : 'k').replace('class="cp"', 'class="cp mini"')} ${esc(g.names[sd])}</span>${g.timed ? `<span class="ct ${ms < 20000 ? 'low' : ''}">${fmt(ms)}</span>` : ''}`;
       c.classList.toggle('active', !g.result && g.turn === sd);
     }
   },
